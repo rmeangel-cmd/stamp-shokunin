@@ -1,0 +1,1494 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>スタンプ職人 体験版</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #eef1ee;
+        --surface: #ffffff;
+        --surface-2: #f5f7f5;
+        --ink: #1d2620;
+        --ink-soft: #5a6a5f;
+        --line: #d8dfd8;
+        --accent: #06b755;
+        --accent-dark: #049a45;
+        --accent-ink: #ffffff;
+        --accent-soft: #e2f7ea;
+        --danger: #c93a3a;
+        --locked-bg: #e4e8e4;
+        --locked-ink: #7c8a7f;
+        --checker-a: #ffffff;
+        --checker-b: #dfe5df;
+        --shadow: 0 1px 2px rgba(20, 40, 25, .06), 0 8px 24px rgba(20, 40, 25, .07);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #10140f;
+          --surface: #1a201a;
+          --surface-2: #222922;
+          --ink: #e9efe9;
+          --ink-soft: #9db3a2;
+          --line: #333d33;
+          --accent: #2bd97c;
+          --accent-dark: #2bd97c;
+          --accent-ink: #0c1a10;
+          --accent-soft: #173526;
+          --locked-bg: #262e26;
+          --locked-ink: #71806f;
+          --checker-a: #2a332a;
+          --checker-b: #1e251e;
+          --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Noto Sans JP", sans-serif;
+        font-weight: 500;
+        line-height: 1.6;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
+      .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 16px 48px; }
+
+      .lead { margin: 4px 2px 18px; }
+      .lead h1 { font-size: 1.45rem; font-weight: 900; margin: 0 0 4px; letter-spacing: .02em; }
+      .lead p { margin: 0; color: var(--ink-soft); font-size: .92rem; }
+      .trial-badge {
+        display: inline-block; vertical-align: .18em; margin-left: 10px;
+        background: var(--accent); color: var(--accent-ink);
+        font-size: .78rem; font-weight: 900; line-height: 1;
+        padding: 6px 10px; border-radius: 999px; letter-spacing: .04em;
+      }
+
+      .paid-box {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 12px 16px;
+        margin: 0 0 18px;
+        font-size: .85rem;
+      }
+      .paid-box .pb-head { font-weight: 900; display: flex; align-items: center; gap: 7px; }
+      .paid-box .pb-head svg { width: 15px; height: 15px; color: var(--locked-ink); flex: none; }
+      .paid-box ul { margin: 6px 0 0; padding-left: 1.25em; color: var(--ink-soft); }
+      .paid-box li { margin: 2px 0; }
+
+      .layout { display: grid; grid-template-columns: 340px 1fr; gap: 18px; align-items: start; }
+      @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 18px;
+      }
+      .panel + .panel { margin-top: 18px; }
+      .panel h2 {
+        font-size: .95rem; font-weight: 900; margin: 0 0 12px;
+        display: flex; align-items: center; gap: 8px;
+      }
+      .step-num {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 22px; height: 22px; border-radius: 50%;
+        background: var(--accent); color: var(--accent-ink);
+        font-size: .78rem; font-weight: 900; flex: none;
+      }
+      .step-num.locked { background: var(--locked-bg); color: var(--locked-ink); }
+      .paid-chip {
+        margin-left: auto;
+        background: var(--locked-bg); color: var(--locked-ink);
+        font-size: .72rem; font-weight: 900; line-height: 1;
+        padding: 5px 9px; border-radius: 999px;
+        display: inline-flex; align-items: center; gap: 5px;
+      }
+      .paid-chip svg { width: 12px; height: 12px; }
+
+      /* Dropzone */
+      .dropzone {
+        border: 2px dashed var(--line);
+        border-radius: 12px;
+        background: var(--surface-2);
+        padding: 26px 16px;
+        text-align: center;
+        cursor: pointer;
+        transition: border-color .15s, background .15s;
+      }
+      .dropzone:hover, .dropzone:focus-visible { border-color: var(--accent); outline: none; }
+      .dropzone.dragover { border-color: var(--accent); background: var(--accent-soft); }
+      .dropzone .dz-icon { width: 44px; height: 44px; margin: 0 auto 8px; color: var(--accent-dark); }
+      .dropzone .dz-main { font-weight: 900; font-size: 1rem; }
+      .dropzone .dz-sub { color: var(--ink-soft); font-size: .82rem; margin-top: 4px; }
+      .file-info { margin-top: 12px; font-size: .85rem; color: var(--ink-soft); word-break: break-all; }
+      .file-info strong { color: var(--ink); }
+
+      /* Settings */
+      .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .field label { display: block; font-size: .8rem; font-weight: 700; color: var(--ink-soft); margin-bottom: 4px; }
+      .field input[type="number"], .field select {
+        width: 100%; padding: 8px 10px; font-size: 1rem; font-family: inherit; font-weight: 700;
+        color: var(--ink); background: var(--surface-2);
+        border: 1px solid var(--line); border-radius: 9px;
+      }
+      .field input[type="number"]:focus, .field select:focus { border-color: var(--accent); outline: 2px solid var(--accent-soft); }
+      .total-line { margin-top: 10px; font-size: .88rem; }
+      .total-line strong { font-size: 1.05rem; }
+
+      .toggle-row { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; }
+      .toggle {
+        display: flex; align-items: flex-start; gap: 10px;
+        padding: 10px 12px; min-height: 44px;
+        border: 1px solid var(--line); border-radius: 10px; cursor: pointer;
+        background: var(--surface-2);
+      }
+      .toggle input { position: absolute; opacity: 0; pointer-events: none; }
+      .toggle .sw {
+        flex: none; width: 42px; height: 24px; border-radius: 999px; margin-top: 2px;
+        background: var(--line); position: relative; transition: background .15s;
+      }
+      .toggle .sw::after {
+        content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px;
+        border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: left .15s;
+      }
+      .toggle input:checked + .sw { background: var(--accent); }
+      .toggle input:checked + .sw::after { left: 21px; }
+      .toggle input:focus-visible + .sw { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .toggle .t-name { font-weight: 700; font-size: .92rem; display: block; }
+      .toggle .t-desc { font-size: .78rem; color: var(--ink-soft); display: block; line-height: 1.45; }
+
+      .sheet-preview { margin-top: 16px; }
+      .sheet-preview .sp-head { font-size: .8rem; font-weight: 700; color: var(--ink-soft); margin-bottom: 6px; }
+      .sheet-preview canvas {
+        width: 100%; height: auto; display: block;
+        border: 1px solid var(--line); border-radius: 10px;
+        background:
+          conic-gradient(var(--checker-b) 0 25%, var(--checker-a) 0 50%, var(--checker-b) 0 75%, var(--checker-a) 0) 0 0 / 16px 16px;
+      }
+
+      /* Results */
+      .results-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 14px; }
+      .results-head h2 { margin: 0; }
+      .results-head .spacer { flex: 1; }
+      .status { font-size: .85rem; color: var(--ink-soft); }
+
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        font-family: inherit; font-weight: 900; font-size: .95rem;
+        border-radius: 10px; border: 1px solid transparent;
+        padding: 10px 18px; cursor: pointer; text-decoration: none;
+        transition: background .15s, opacity .15s;
+      }
+      .btn-primary { background: var(--accent); color: var(--accent-ink); }
+      .btn-primary:hover:not(:disabled) { background: var(--accent-dark); }
+      .btn-ghost { background: var(--surface-2); color: var(--ink); border-color: var(--line); }
+      .btn-ghost:hover { border-color: var(--accent); color: var(--accent-dark); }
+      .btn:disabled { opacity: .45; cursor: not-allowed; }
+      .btn svg { width: 18px; height: 18px; flex: none; }
+      /* Locked (paid) buttons: greyed, with a lock, still tappable so
+         the tap can explain that the feature belongs to the paid version. */
+      .btn-locked {
+        background: var(--locked-bg); color: var(--locked-ink);
+        border-color: var(--line); cursor: pointer;
+      }
+      .btn-locked:hover { background: var(--locked-bg); color: var(--locked-ink); }
+      .btn-locked svg { width: 16px; height: 16px; }
+
+      .empty-state {
+        border: 1.5px dashed var(--line); border-radius: 12px;
+        padding: 40px 16px; text-align: center; color: var(--ink-soft); font-size: .92rem;
+      }
+
+      .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 12px; }
+      @media (max-width: 480px) { .cards { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); } }
+      .card {
+        border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+        background: var(--surface); display: flex; flex-direction: column;
+      }
+      .card .thumb {
+        position: relative; aspect-ratio: 370 / 320;
+        background:
+          conic-gradient(var(--checker-b) 0 25%, var(--checker-a) 0 50%, var(--checker-b) 0 75%, var(--checker-a) 0) 0 0 / 18px 18px;
+      }
+      .card .thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+      .card .num {
+        position: absolute; top: 6px; left: 6px;
+        background: rgba(15, 25, 18, .78); color: #fff;
+        font-size: .78rem; font-weight: 900; line-height: 1;
+        padding: 5px 8px; border-radius: 999px;
+      }
+      .card .blank-tag {
+        position: absolute; top: 6px; right: 6px;
+        background: var(--danger); color: #fff;
+        font-size: .7rem; font-weight: 900; line-height: 1;
+        padding: 5px 7px; border-radius: 999px;
+      }
+      .card .edit-tag {
+        position: absolute; left: 6px; bottom: 6px;
+        background: var(--accent); color: var(--accent-ink);
+        font-size: .7rem; font-weight: 900; line-height: 1;
+        padding: 5px 7px; border-radius: 999px;
+      }
+      .card .meta {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        padding: 8px 10px; border-top: 1px solid var(--line);
+      }
+      .card .fname { font-weight: 900; font-size: .88rem; }
+      .card .fsize { font-size: .72rem; color: var(--ink-soft); }
+      .card .actions { display: flex; align-items: center; gap: 4px; flex: none; }
+      .card .dl {
+        display: inline-flex; align-items: center; gap: 4px;
+        font-size: .8rem; font-weight: 900; color: var(--accent-dark);
+        text-decoration: none; padding: 8px 6px; min-height: 44px;
+        background: none; border: none; font-family: inherit; cursor: pointer;
+      }
+      .card .dl svg { width: 15px; height: 15px; }
+      .edit-btn {
+        font-family: inherit; font-weight: 900; font-size: .8rem;
+        color: var(--ink); background: var(--surface-2);
+        border: 1px solid var(--line); border-radius: 8px;
+        padding: 8px 12px; min-height: 44px; cursor: pointer;
+      }
+      .edit-btn:hover { border-color: var(--accent); color: var(--accent-dark); }
+      .note { margin-top: 14px; font-size: .8rem; color: var(--ink-soft); }
+      .hidden { display: none !important; }
+
+      /* Extras (main / tab) — locked in the trial version */
+      .extras-grid { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 14px; }
+      .extra-item { margin: 0; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+      .locked-thumb {
+        border: 1px solid var(--line); border-radius: 10px;
+        background: var(--locked-bg);
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+        color: var(--locked-ink); font-weight: 900; font-size: .8rem;
+      }
+      .locked-thumb svg { width: 30px; height: 30px; }
+      #lockedMain { width: 180px; height: 180px; }
+      #lockedTab { width: 192px; height: 148px; }
+      .extra-item figcaption { display: flex; flex-direction: column; line-height: 1.4; }
+      .extra-item .fname { font-weight: 900; font-size: .88rem; }
+      .extra-item .fsize { font-size: .72rem; color: var(--ink-soft); }
+      .dl-btn { padding: 8px 18px; font-size: .88rem; min-height: 44px; }
+
+      /* Dialogs */
+      .overlay {
+        position: fixed; inset: 0; z-index: 50;
+        background: rgba(10, 16, 12, .55);
+        display: flex; overflow-y: auto;
+        padding: 16px 12px;
+      }
+      .dialog {
+        background: var(--surface); color: var(--ink);
+        border-radius: 16px; box-shadow: var(--shadow);
+        width: 100%; max-width: 600px; margin: auto;
+        padding: 18px;
+        padding-bottom: calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      .dialog-head { display: flex; align-items: center; gap: 12px; }
+      .dialog-head h3 { margin: 0; font-size: 1.05rem; font-weight: 900; flex: 1; }
+      .dialog-desc { font-size: .86rem; color: var(--ink-soft); margin: 8px 0 12px; }
+      .editor-canvas-wrap {
+        border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+        background:
+          conic-gradient(var(--checker-b) 0 25%, var(--checker-a) 0 50%, var(--checker-b) 0 75%, var(--checker-a) 0) 0 0 / 18px 18px;
+      }
+      #editorCanvas { width: 100%; height: auto; display: block; cursor: pointer; touch-action: manipulation; }
+      #saveImg { width: 100%; height: auto; display: block; -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; }
+      /* iOS save dialog: long-press is the primary action */
+      .save-guide-primary {
+        border: 2px solid var(--accent);
+        background: var(--accent-soft);
+        border-radius: 12px;
+        padding: 16px 14px;
+        text-align: center;
+        margin: 10px 0 12px;
+      }
+      .save-guide-primary strong {
+        display: block;
+        font-size: 1.3rem;
+        font-weight: 900;
+        line-height: 1.45;
+        letter-spacing: .01em;
+      }
+      .save-guide-primary span {
+        display: block;
+        margin-top: 6px;
+        font-size: .88rem;
+        line-height: 1.5;
+        color: var(--ink-soft);
+      }
+      .dialog.is-ios { padding: 14px 12px; padding-bottom: calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+      .dialog.is-ios .editor-canvas-wrap { border-width: 2px; }
+      .dialog.is-ios #saveImg {
+        width: 100%;
+        height: auto;
+        max-height: 68vh;
+        object-fit: contain;
+      }
+      .save-longpress-hint {
+        margin: 8px 2px 0;
+        text-align: center;
+        font-size: .9rem;
+        font-weight: 900;
+      }
+      .dialog-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+      .dialog-foot .spacer { flex: 1; }
+
+      /* Paid-feature notice dialog */
+      .paid-dialog { max-width: 440px; text-align: center; }
+      .paid-dialog .lock-big {
+        width: 56px; height: 56px; margin: 6px auto 10px;
+        border-radius: 50%; background: var(--locked-bg); color: var(--locked-ink);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .paid-dialog .lock-big svg { width: 28px; height: 28px; }
+      .paid-dialog h3 { margin: 0 0 8px; font-size: 1.1rem; font-weight: 900; }
+      .paid-dialog p { margin: 0 0 6px; font-size: .92rem; }
+      .paid-dialog .paid-list {
+        text-align: left; margin: 12px auto 4px; max-width: 320px;
+        font-size: .86rem; color: var(--ink-soft);
+      }
+      .paid-dialog .paid-list li { margin: 3px 0; }
+      .paid-dialog .dialog-foot { justify-content: center; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="lead">
+        <h1>シート画像を、LINEスタンプ規格に一括変換<span class="trial-badge">無料体験版</span></h1>
+        <p>スタンプが並んだ1枚絵を読み込むと、グリッドで分割して 370×320px・透過PNG に整え、連番ファイルで書き出します。カードの「編集」では、白い部分をタップして透過／復元ができます。画像はこのブラウザの中だけで処理され、外部に送信されることはありません。</p>
+      </div>
+
+      <div class="paid-box" role="note">
+        <div class="pb-head">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          有料版で解放される機能
+        </div>
+        <ul>
+          <li>ZIP一括保存（全スタンプ＋main.png＋tab.pngをまとめてダウンロード）</li>
+          <li>メイン画像（240×240）の自動生成</li>
+          <li>タブ画像（96×74）の自動生成</li>
+        </ul>
+      </div>
+
+      <div class="layout">
+        <div>
+          <section class="panel" aria-label="画像の読み込み">
+            <h2><span class="step-num">1</span>シート画像を選ぶ</h2>
+            <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="画像ファイルを選ぶ">
+              <svg class="dz-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="3"/>
+                <circle cx="9" cy="9" r="1.6"/>
+                <path d="M21 15.5 16 10.5 5 21"/>
+              </svg>
+              <div class="dz-main">ここに画像をドロップ</div>
+              <div class="dz-sub">クリックで選択 ／ クリップボードから貼り付け（Ctrl+V）もOK<br />PNG・JPG・WebP 対応</div>
+            </div>
+            <input type="file" id="fileInput" accept="image/*" class="hidden" />
+            <div class="file-info" id="fileInfo">まだ画像が読み込まれていません。</div>
+
+            <div class="sheet-preview hidden" id="sheetPreviewBox">
+              <div class="sp-head">分割ラインのプレビュー</div>
+              <canvas id="sheetCanvas" width="600" height="600"></canvas>
+            </div>
+          </section>
+
+          <section class="panel" aria-label="分割設定">
+            <h2><span class="step-num">2</span>分割設定</h2>
+            <div class="grid-2">
+              <div class="field">
+                <label for="colsInput">列数（横）</label>
+                <input type="number" id="colsInput" min="1" max="10" step="1" value="4" inputmode="numeric" />
+              </div>
+              <div class="field">
+                <label for="rowsInput">行数（縦）</label>
+                <input type="number" id="rowsInput" min="1" max="10" step="1" value="4" inputmode="numeric" />
+              </div>
+              <div class="field">
+                <label for="padInput">仕上がりの余白（px）</label>
+                <input type="number" id="padInput" min="0" max="60" step="2" value="10" inputmode="numeric" />
+              </div>
+              <div class="field">
+                <label for="tolInput">白判定のゆるさ（0〜40）</label>
+                <input type="number" id="tolInput" min="0" max="40" step="1" value="6" inputmode="numeric" />
+              </div>
+            </div>
+            <div class="total-line">合計 <strong id="totalCount">16</strong> 枚に分割します</div>
+
+            <div class="toggle-row">
+              <label class="toggle">
+                <input type="checkbox" id="trimToggle" checked />
+                <span class="sw" aria-hidden="true"></span>
+                <span>
+                  <span class="t-name">余白トリム</span>
+                  <span class="t-desc">各マスの白・透明の余白を検出して切り取り、絵柄いっぱいに拡大します。</span>
+                </span>
+              </label>
+              <label class="toggle">
+                <input type="checkbox" id="whiteToggle" checked />
+                <span class="sw" aria-hidden="true"></span>
+                <span>
+                  <span class="t-name">白背景を透過にする</span>
+                  <span class="t-desc">マスの端からつながっている、ほぼ純白のピクセルを透明化します。さらに輪郭に残った白フリンジ対策として、透明化された部分に隣接する縁（最大2px幅）にある「ほぼ白」ピクセルだけを対象に、白に近いほど透明度を下げ、白の混入分を取り除きます。透明部分に接していない内側のピクセル（白いお腹・紙・白目など）は、どれだけ白くても色・不透明度とも一切変更しません。</span>
+                </span>
+              </label>
+              <label class="toggle">
+                <input type="checkbox" id="smoothToggle" checked />
+                <span class="sw" aria-hidden="true"></span>
+                <span>
+                  <span class="t-name">輪郭スムージング</span>
+                  <span class="t-desc">仕上げとして、最終出力のアルファチャンネル（透明度）だけに弱いガウシアンブラー（半径約1px）をかけ、輪郭のギザギザをなめらかにします。色（RGB）は一切ぼかさないので、白フリンジは再発しません。個別保存の画像に適用されます。</span>
+                </span>
+              </label>
+            </div>
+          </section>
+        </div>
+
+        <div>
+          <section class="panel" aria-label="分割結果">
+            <div class="results-head">
+              <h2><span class="step-num">3</span>プレビューと保存</h2>
+              <span class="spacer"></span>
+              <span class="status" id="statusText"></span>
+              <button class="btn btn-locked" id="zipBtn" type="button" aria-label="ZIPで一括ダウンロード（有料版の機能です）">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                ZIPで一括ダウンロード
+              </button>
+            </div>
+
+            <div class="empty-state" id="emptyState">画像を読み込むと、分割結果がここに表示されます。<br />各カードから個別に保存できます。「編集」からは、白い部分をタップして透過／復元ができます。</div>
+            <div class="cards hidden" id="cards"></div>
+            <p class="note">体験版では1枚ずつの保存が使えます。全スタンプをまとめて保存できるZIP一括保存は有料版の機能です。</p>
+          </section>
+
+          <section class="panel" id="extrasPanel" aria-label="メイン画像とタブ画像（有料版の機能）">
+            <h2><span class="step-num locked">4</span>メイン画像・タブ画像
+              <span class="paid-chip">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                有料版
+              </span>
+            </h2>
+            <p class="note" style="margin-top:0">選んだスタンプの絵柄から、メイン画像とタブ画像を自動で作る機能です。体験版では使えません。</p>
+            <div class="extras-grid">
+              <figure class="extra-item">
+                <div class="locked-thumb" id="lockedMain">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                  有料版の機能です
+                </div>
+                <figcaption><span class="fname">main.png</span><span class="fsize">240 × 240 px</span></figcaption>
+                <button type="button" class="btn btn-locked dl-btn" data-paid="main">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                  保存
+                </button>
+              </figure>
+              <figure class="extra-item">
+                <div class="locked-thumb" id="lockedTab">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                  有料版の機能です
+                </div>
+                <figcaption><span class="fname">tab.png</span><span class="fsize">96 × 74 px</span></figcaption>
+                <button type="button" class="btn btn-locked dl-btn" data-paid="tab">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                  保存
+                </button>
+              </figure>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="paidOverlay">
+      <div class="dialog paid-dialog" role="dialog" aria-modal="true" aria-labelledby="paidTitle">
+        <div class="lock-big">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        </div>
+        <h3 id="paidTitle">有料版の機能です</h3>
+        <p id="paidMessage">この機能は有料版で使えます。</p>
+        <ul class="paid-list">
+          <li>ZIP一括保存</li>
+          <li>メイン画像（240×240）の自動生成</li>
+          <li>タブ画像（96×74）の自動生成</li>
+        </ul>
+        <div class="dialog-foot">
+          <button class="btn btn-primary" id="paidClose" type="button">閉じる</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="saveOverlay">
+      <div class="dialog" id="saveDialog" role="dialog" aria-modal="true" aria-labelledby="saveTitle">
+        <div class="dialog-head">
+          <h3 id="saveTitle">画像を保存</h3>
+          <button class="btn btn-ghost" id="saveCloseTop" type="button">閉じる</button>
+        </div>
+        <p class="dialog-desc" id="saveDesc">「ダウンロード」で保存します。スマホでダウンロードが始まらない場合は、「共有して保存」から保存先を選ぶか、この画像を長押しして保存してください。</p>
+        <div class="save-guide-primary hidden" id="saveIosGuide" role="note">
+          <strong>この画像を長押しして保存してください</strong>
+          <span>下の画像を長押しして、表示されるメニューから「写真に追加」または「画像を保存」を選んでください。</span>
+        </div>
+        <div class="editor-canvas-wrap">
+          <img id="saveImg" alt="保存する画像のプレビュー（長押しで保存できます）" />
+        </div>
+        <p class="save-longpress-hint hidden" id="saveIosHint">↑ この画像を長押ししてください</p>
+        <div class="dialog-foot">
+          <span class="status" id="saveInfo"></span>
+          <span class="spacer"></span>
+          <button class="btn btn-ghost hidden" id="saveShare" type="button">共有して保存</button>
+          <a class="btn btn-primary" id="saveDownload" href="#" download="stamp.png">ダウンロード</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="editorOverlay">
+      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+        <div class="dialog-head">
+          <h3 id="editorTitle">スタンプを編集</h3>
+          <button class="btn btn-ghost" id="editorCloseTop" type="button">閉じる</button>
+        </div>
+        <p class="dialog-desc">白い部分をタップすると、その白の塊（つながった領域）ごと透過になります。すでに透過になっている部分をタップすると、元の絵に戻ります。判定は元のパネルの画素で行うので、文字の輪っかの中のような囲まれた白も1タップで抜けます。</p>
+        <div class="editor-canvas-wrap">
+          <canvas id="editorCanvas" width="300" height="300"></canvas>
+        </div>
+        <div class="dialog-foot">
+          <span class="status" id="editorInfo"></span>
+          <span class="spacer"></span>
+          <button class="btn btn-ghost" id="editorReset" type="button">自動処理に戻す</button>
+          <button class="btn btn-primary" id="editorDone" type="button">完了</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var OUT_W = 370, OUT_H = 320;
+
+        var dropzone = document.getElementById("dropzone");
+        var fileInput = document.getElementById("fileInput");
+        var fileInfo = document.getElementById("fileInfo");
+        var sheetPreviewBox = document.getElementById("sheetPreviewBox");
+        var sheetCanvas = document.getElementById("sheetCanvas");
+        var colsInput = document.getElementById("colsInput");
+        var rowsInput = document.getElementById("rowsInput");
+        var padInput = document.getElementById("padInput");
+        var tolInput = document.getElementById("tolInput");
+        var trimToggle = document.getElementById("trimToggle");
+        var whiteToggle = document.getElementById("whiteToggle");
+        var smoothToggle = document.getElementById("smoothToggle");
+        var totalCount = document.getElementById("totalCount");
+        var cardsEl = document.getElementById("cards");
+        var emptyState = document.getElementById("emptyState");
+        var statusText = document.getElementById("statusText");
+        var zipBtn = document.getElementById("zipBtn");
+        var editorOverlay = document.getElementById("editorOverlay");
+        var editorTitle = document.getElementById("editorTitle");
+        var editorCanvas = document.getElementById("editorCanvas");
+        var editorCtx = editorCanvas.getContext("2d");
+        var editorInfo = document.getElementById("editorInfo");
+        var editorReset = document.getElementById("editorReset");
+        var editorDone = document.getElementById("editorDone");
+        var editorCloseTop = document.getElementById("editorCloseTop");
+        var saveOverlay = document.getElementById("saveOverlay");
+        var saveDialog = document.getElementById("saveDialog");
+        var saveTitle = document.getElementById("saveTitle");
+        var saveDesc = document.getElementById("saveDesc");
+        var saveIosGuide = document.getElementById("saveIosGuide");
+        var saveIosHint = document.getElementById("saveIosHint");
+        var saveImg = document.getElementById("saveImg");
+        var saveInfo = document.getElementById("saveInfo");
+        var saveShare = document.getElementById("saveShare");
+        var saveDownload = document.getElementById("saveDownload");
+        var saveCloseTop = document.getElementById("saveCloseTop");
+        var paidOverlay = document.getElementById("paidOverlay");
+        var paidMessage = document.getElementById("paidMessage");
+        var paidClose = document.getElementById("paidClose");
+
+        // iOS detection: iPhone / iPod report it in the UA, classic
+        // iPad does too, and iPadOS 13+ masquerades as a Mac — the
+        // MacIntel platform plus multi-touch is the standard tell.
+        // In-app browsers on iOS keep the same UA platform tokens,
+        // so this covers Safari and in-app WebViews alike.
+        function isIOSDevice() {
+          var ua = navigator.userAgent || "";
+          if (/iPhone|iPad|iPod/i.test(ua)) return true;
+          if (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) return true;
+          if (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) return true;
+          return false;
+        }
+        var IS_IOS = isIOSDevice();
+
+        var sourceImg = null;      // HTMLImageElement
+        var sourceName = "";
+        // Each result keeps the untouched original cell pixels, the
+        // auto-processed pixels, and a manual override mask
+        // (0 = auto, 1 = force transparent, 2 = force original).
+        // The displayed/saved image is always composed from these, so
+        // the original data is never destroyed by manual edits.
+        var results = [];          // { num, name, cellW, cellH, origData, autoData, mask, edits, empty, blob, url, el }
+        var editing = null;        // result currently open in the editor
+        var saveTarget = null;     // { blob, name, url } open in the save dialog
+        var processing = false;
+        var processToken = 0;
+
+        // Scratch canvas shared by compose / editor.
+        var effCanvas = document.createElement("canvas");
+        var effCtx = effCanvas.getContext("2d");
+
+        function clampInt(input, min, max, fallback) {
+          var v = parseInt(input.value, 10);
+          if (isNaN(v)) v = fallback;
+          v = Math.max(min, Math.min(max, v));
+          return v;
+        }
+
+        function getSettings() {
+          return {
+            cols: clampInt(colsInput, 1, 10, 4),
+            rows: clampInt(rowsInput, 1, 10, 4),
+            pad: clampInt(padInput, 0, 60, 10),
+            tol: clampInt(tolInput, 0, 40, 6),
+            trim: trimToggle.checked,
+            white: whiteToggle.checked,
+            smooth: smoothToggle.checked
+          };
+        }
+
+        function updateTotal() {
+          var s = getSettings();
+          totalCount.textContent = String(s.cols * s.rows);
+        }
+
+        /* ---------- paid-feature notice ---------- */
+
+        function openPaid(message) {
+          paidMessage.textContent = message;
+          paidOverlay.classList.remove("hidden");
+        }
+        function closePaid() {
+          paidOverlay.classList.add("hidden");
+        }
+        zipBtn.addEventListener("click", function () {
+          openPaid("ZIP一括保存は有料版で使えます。体験版では、各カードの「保存」から1枚ずつ保存できます。");
+        });
+        Array.prototype.forEach.call(document.querySelectorAll("[data-paid]"), function (btn) {
+          btn.addEventListener("click", function () {
+            openPaid("メイン画像・タブ画像の自動生成は有料版で使えます。");
+          });
+        });
+        paidClose.addEventListener("click", closePaid);
+        paidOverlay.addEventListener("click", function (e) {
+          if (e.target === paidOverlay) closePaid();
+        });
+
+        /* ---------- file loading ---------- */
+
+        function loadFile(file) {
+          if (!file) return;
+          if (file.type && file.type.indexOf("image/") !== 0) {
+            fileInfo.innerHTML = "画像ファイルを選んでください。";
+            return;
+          }
+          var url = URL.createObjectURL(file);
+          var img = new Image();
+          img.onload = function () {
+            sourceImg = img;
+            sourceName = file.name || "貼り付けた画像";
+            fileInfo.innerHTML = "<strong>" + escapeHtml(sourceName) + "</strong>（" + img.naturalWidth + " × " + img.naturalHeight + " px）";
+            drawSheetPreview();
+            processAll();
+          };
+          img.onerror = function () {
+            URL.revokeObjectURL(url);
+            fileInfo.innerHTML = "画像を読み込めませんでした。別のファイルで試してください。";
+          };
+          img.src = url;
+        }
+
+        function escapeHtml(s) {
+          return s.replace(/[&<>"']/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+          });
+        }
+
+        dropzone.addEventListener("click", function () { fileInput.click(); });
+        dropzone.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
+        });
+        fileInput.addEventListener("change", function () {
+          loadFile(fileInput.files && fileInput.files[0]);
+          fileInput.value = "";
+        });
+        ["dragenter", "dragover"].forEach(function (ev) {
+          dropzone.addEventListener(ev, function (e) { e.preventDefault(); dropzone.classList.add("dragover"); });
+        });
+        ["dragleave", "drop"].forEach(function (ev) {
+          dropzone.addEventListener(ev, function (e) { e.preventDefault(); dropzone.classList.remove("dragover"); });
+        });
+        dropzone.addEventListener("drop", function (e) {
+          var files = e.dataTransfer && e.dataTransfer.files;
+          if (files && files.length) loadFile(files[0]);
+        });
+        document.addEventListener("paste", function (e) {
+          var items = e.clipboardData && e.clipboardData.items;
+          if (!items) return;
+          for (var i = 0; i < items.length; i++) {
+            if (items[i].type.indexOf("image/") === 0) {
+              loadFile(items[i].getAsFile());
+              break;
+            }
+          }
+        });
+
+        /* ---------- sheet preview with grid lines ---------- */
+
+        function drawSheetPreview() {
+          if (!sourceImg) return;
+          var s = getSettings();
+          var maxW = 640;
+          var scale = Math.min(1, maxW / sourceImg.naturalWidth);
+          var w = Math.max(1, Math.round(sourceImg.naturalWidth * scale));
+          var h = Math.max(1, Math.round(sourceImg.naturalHeight * scale));
+          sheetCanvas.width = w;
+          sheetCanvas.height = h;
+          var ctx = sheetCanvas.getContext("2d");
+          ctx.drawImage(sourceImg, 0, 0, w, h);
+          ctx.strokeStyle = "rgba(6, 183, 85, .9)";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          for (var c = 1; c < s.cols; c++) {
+            var x = (w / s.cols) * c;
+            ctx.moveTo(x, 0); ctx.lineTo(x, h);
+          }
+          for (var r = 1; r < s.rows; r++) {
+            var y = (h / s.rows) * r;
+            ctx.moveTo(0, y); ctx.lineTo(w, y);
+          }
+          ctx.stroke();
+          ctx.font = "900 13px sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          var n = 0;
+          for (var rr = 0; rr < s.rows; rr++) {
+            for (var cc = 0; cc < s.cols; cc++) {
+              n++;
+              var cx = (w / s.cols) * (cc + 0.5);
+              var cy = (h / s.rows) * (rr + 0.5);
+              var label = String(n).padStart(2, "0");
+              var tw = ctx.measureText(label).width + 12;
+              ctx.fillStyle = "rgba(15, 25, 18, .72)";
+              roundRect(ctx, cx - tw / 2, cy - 11, tw, 22, 11);
+              ctx.fill();
+              ctx.fillStyle = "#fff";
+              ctx.fillText(label, cx, cy + 1);
+            }
+          }
+          sheetPreviewBox.classList.remove("hidden");
+        }
+
+        function roundRect(ctx, x, y, w, h, r) {
+          ctx.beginPath();
+          ctx.moveTo(x + r, y);
+          ctx.arcTo(x + w, y, x + w, y + h, r);
+          ctx.arcTo(x + w, y + h, x, y + h, r);
+          ctx.arcTo(x, y + h, x, y, r);
+          ctx.arcTo(x, y, x + w, y, r);
+          ctx.closePath();
+        }
+
+        /* ---------- image processing ---------- */
+
+        // Flood-fill from the cell borders: turn background-connected
+        // near-white (or already transparent) pixels transparent.
+        // Interior white enclosed by outlines is left untouched.
+        function removeWhiteBackground(data, w, h, whiteThresh) {
+          var total = w * h;
+          var visited = new Uint8Array(total);
+          var stack = [];
+          function isBg(idx) {
+            var i = idx * 4;
+            return data[i + 3] < 16 ||
+              (data[i] >= whiteThresh && data[i + 1] >= whiteThresh && data[i + 2] >= whiteThresh);
+          }
+          function push(idx) {
+            if (!visited[idx] && isBg(idx)) { visited[idx] = 1; stack.push(idx); }
+          }
+          var x, y;
+          for (x = 0; x < w; x++) { push(x); push((h - 1) * w + x); }
+          for (y = 0; y < h; y++) { push(y * w); push(y * w + (w - 1)); }
+          while (stack.length) {
+            var idx = stack.pop();
+            data[idx * 4 + 3] = 0;
+            var px = idx % w, py = (idx / w) | 0;
+            if (px > 0) push(idx - 1);
+            if (px < w - 1) push(idx + 1);
+            if (py > 0) push(idx - w);
+            if (py < h - 1) push(idx + w);
+          }
+          // Conservative by design: only pixels the flood fill reached
+          // are made transparent. Every other pixel keeps its original
+          // color and alpha (255) untouched — no un-blending, no alpha
+          // scaling — so solid foreground art such as dark-brown text
+          // can never be thinned out or hollowed.
+        }
+
+        // De-fringe pass, run right after the flood fill. JPEG sheets
+        // leave a band of dirty near-white pixels hugging the outlines;
+        // the flood fill cannot reach them because they sit against the
+        // art. The pass is strictly limited to the edge band: only
+        // pixels within 2px of a pixel the flood fill made transparent
+        // are eligible. Interior pixels — a penguin's white belly, a
+        // sheet of paper it holds, the whites of its eyes — are never
+        // adjacent to a transparent pixel, so they keep their original
+        // color and alpha no matter how close to white they are.
+        // Within the band, only pixels whose smallest RGB channel is
+        // >= 200 (the "almost white" band) are touched: alpha is scaled
+        // in proportion to the distance from white (min channel 200
+        // keeps alpha as-is, 255 becomes fully transparent) and the
+        // color is un-multiplied from white so the remaining tint is
+        // the true foreground color, not a white mix. Pixels with a
+        // min channel below 200 — solid dark-brown text, black
+        // outlines — are never modified in color or alpha.
+        function defringeNearWhite(data, w, h) {
+          var total = w * h;
+          // band: 0 = transparent, 1 or 2 = that many pixels away from
+          // a transparent pixel, -1 = farther away (never touched).
+          var band = new Int8Array(total);
+          var idx, x, y;
+          for (idx = 0; idx < total; idx++) {
+            band[idx] = data[idx * 4 + 3] <= 16 ? 0 : -1;
+          }
+          for (var pass = 1; pass <= 2; pass++) {
+            for (y = 0; y < h; y++) {
+              for (x = 0; x < w; x++) {
+                idx = y * w + x;
+                if (band[idx] !== -1) continue;
+                var near = false;
+                for (var dy = -1; dy <= 1 && !near; dy++) {
+                  var ny = y + dy;
+                  if (ny < 0 || ny >= h) continue;
+                  for (var dx = -1; dx <= 1; dx++) {
+                    var nx = x + dx;
+                    if (nx < 0 || nx >= w) continue;
+                    if (band[ny * w + nx] === pass - 1) { near = true; break; }
+                  }
+                }
+                if (near) band[idx] = pass;
+              }
+            }
+          }
+          for (idx = 0; idx < total; idx++) {
+            if (band[idx] < 1) continue; // transparent or interior: untouched
+            var i = idx * 4;
+            var a0 = data[i + 3];
+            if (a0 === 0) continue;
+            var r = data[i], g = data[i + 1], b = data[i + 2];
+            var minC = Math.min(r, g, b);
+            if (minC < 200) continue;
+            // Coverage: 1 at min channel 200, 0 at 255.
+            var cover = (255 - minC) / 55;
+            var newA = Math.round(a0 * cover);
+            if (newA <= 0) {
+              data[i] = 0; data[i + 1] = 0; data[i + 2] = 0; data[i + 3] = 0;
+              continue;
+            }
+            // Un-multiply: observed = F * cover + 255 * (1 - cover),
+            // so F = (observed - 255 * (1 - cover)) / cover.
+            var whitePart = 255 * (1 - cover);
+            data[i]     = Math.max(0, Math.min(255, Math.round((r - whitePart) / cover)));
+            data[i + 1] = Math.max(0, Math.min(255, Math.round((g - whitePart) / cover)));
+            data[i + 2] = Math.max(0, Math.min(255, Math.round((b - whitePart) / cover)));
+            data[i + 3] = newA;
+          }
+        }
+
+        // Edge smoothing, applied as the final step on each output
+        // canvas (370x320 stamps). A weak separable Gaussian blur
+        // (sigma 0.8, 3-tap kernel, radius ~1px) is run on the ALPHA
+        // channel only. The RGB of every pixel that already has alpha
+        // is copied through untouched — colors are never blurred, so
+        // no white can bleed back into the silhouette and no white
+        // fringe can reappear.
+        // The one exception is a pixel that was fully transparent and
+        // gains a little alpha from the blur (the outermost half-pixel
+        // of the new anti-aliased edge): its stored RGB is the hidden
+        // color of a transparent pixel (white or black), which would
+        // show as a fringe. For those pixels only, the RGB is taken
+        // from the nearest visible neighbours — the foreground color
+        // is extended by at most 1px into previously transparent
+        // space; no visible pixel's color is ever changed.
+        function smoothAlphaEdges(canvas) {
+          var w = canvas.width, h = canvas.height;
+          if (w < 3 || h < 3) return;
+          var ctx = canvas.getContext("2d");
+          var img;
+          try { img = ctx.getImageData(0, 0, w, h); } catch (e) { return; }
+          var d = img.data;
+          var total = w * h;
+          var src = new Float32Array(total);
+          var i, x, y, idx;
+          for (i = 0; i < total; i++) src[i] = d[i * 4 + 3];
+          // Gaussian kernel, sigma 0.8: side weight exp(-1/(2*0.8^2)).
+          var kSide = 0.239, kCenter = 0.522;
+          // Horizontal pass (edge pixels replicate the border value,
+          // so art touching the canvas edge keeps its alpha there).
+          var tmp = new Float32Array(total);
+          for (y = 0; y < h; y++) {
+            var rowOff = y * w;
+            for (x = 0; x < w; x++) {
+              idx = rowOff + x;
+              var l = src[x > 0 ? idx - 1 : idx];
+              var rgt = src[x < w - 1 ? idx + 1 : idx];
+              tmp[idx] = kSide * l + kCenter * src[idx] + kSide * rgt;
+            }
+          }
+          // Vertical pass.
+          var blurred = new Float32Array(total);
+          for (y = 0; y < h; y++) {
+            var upOff = (y > 0 ? y - 1 : y) * w;
+            var dnOff = (y < h - 1 ? y + 1 : y) * w;
+            var curOff = y * w;
+            for (x = 0; x < w; x++) {
+              blurred[curOff + x] =
+                kSide * tmp[upOff + x] + kCenter * tmp[curOff + x] + kSide * tmp[dnOff + x];
+            }
+          }
+          for (i = 0; i < total; i++) {
+            var newA = Math.round(blurred[i]);
+            if (newA < 0) newA = 0; else if (newA > 255) newA = 255;
+            var j = i * 4;
+            if (d[j + 3] === 0 && newA > 0) {
+              // Newly covered edge pixel: borrow the foreground color
+              // from visible neighbours within 1px (alpha-weighted).
+              var px = i % w, py = (i / w) | 0;
+              var sumR = 0, sumG = 0, sumB = 0, sumW = 0;
+              for (var dy = -1; dy <= 1; dy++) {
+                var ny = py + dy;
+                if (ny < 0 || ny >= h) continue;
+                for (var dx = -1; dx <= 1; dx++) {
+                  var nx = px + dx;
+                  if (nx < 0 || nx >= w) continue;
+                  var nj = (ny * w + nx) * 4;
+                  var na = d[nj + 3];
+                  if (na === 0) continue;
+                  var wgt = na * (dx === 0 && dy === 0 ? 1 : (dx === 0 || dy === 0 ? 0.7 : 0.45));
+                  sumR += d[nj] * wgt; sumG += d[nj + 1] * wgt; sumB += d[nj + 2] * wgt;
+                  sumW += wgt;
+                }
+              }
+              if (sumW > 0) {
+                d[j] = Math.round(sumR / sumW);
+                d[j + 1] = Math.round(sumG / sumW);
+                d[j + 2] = Math.round(sumB / sumW);
+              } else {
+                newA = 0;
+              }
+            }
+            d[j + 3] = newA;
+          }
+          ctx.putImageData(img, 0, 0);
+        }
+
+        // Compose the effective pixels of a panel: start from the
+        // auto-processed data, then apply the manual mask
+        // (1 = force transparent, 2 = restore the original pixel).
+        function buildEffective(r) {
+          var w = r.cellW, h = r.cellH, total = w * h;
+          var eff = new ImageData(w, h);
+          eff.data.set(r.autoData.data);
+          var d = eff.data, od = r.origData.data, mask = r.mask;
+          for (var i = 0; i < total; i++) {
+            var m = mask[i];
+            if (m === 0) continue;
+            var j = i * 4;
+            if (m === 1) {
+              d[j + 3] = 0;
+            } else {
+              d[j] = od[j]; d[j + 1] = od[j + 1]; d[j + 2] = od[j + 2]; d[j + 3] = od[j + 3];
+            }
+          }
+          return eff;
+        }
+
+        // Content box of the effective pixels, following the same
+        // rules as the auto pipeline: transparent pixels never count;
+        // when white removal is off, near-white pixels do not count
+        // either — unless the user manually restored them (mask = 2).
+        function findContentBoxEff(effData, r, s) {
+          var w = r.cellW, h = r.cellH;
+          var whiteThresh = 255 - s.tol;
+          var od = r.origData.data, mask = r.mask;
+          var minX = w, minY = h, maxX = -1, maxY = -1;
+          for (var y = 0; y < h; y++) {
+            for (var x = 0; x < w; x++) {
+              var idx = y * w + x;
+              var i = idx * 4;
+              if (effData[i + 3] <= 16) continue;
+              if (!s.white && mask[idx] !== 2 &&
+                  od[i] >= whiteThresh && od[i + 1] >= whiteThresh && od[i + 2] >= whiteThresh) continue;
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+          if (maxX < 0) return null;
+          return { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
+        }
+
+        function canvasToBlob(canvas) {
+          return new Promise(function (resolve) {
+            if (canvas.toBlob) {
+              canvas.toBlob(function (b) { resolve(b); }, "image/png");
+            } else {
+              var bin = atob(canvas.toDataURL("image/png").split(",")[1]);
+              var arr = new Uint8Array(bin.length);
+              for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+              resolve(new Blob([arr], { type: "image/png" }));
+            }
+          });
+        }
+
+        // Rebuild the 370x320 output of one panel from its effective
+        // pixels and refresh its card. Used by the auto pipeline and
+        // after every manual edit, so individual downloads always
+        // carry the edited result.
+        async function composeResult(r) {
+          var s = getSettings();
+          var eff = buildEffective(r);
+          effCanvas.width = r.cellW;
+          effCanvas.height = r.cellH;
+          effCtx.putImageData(eff, 0, 0);
+
+          var box = { x: 0, y: 0, w: r.cellW, h: r.cellH };
+          var isEmpty = false;
+          if (s.trim) {
+            var found = findContentBoxEff(eff.data, r, s);
+            if (found) box = found; else isEmpty = true;
+          }
+
+          var out = document.createElement("canvas");
+          out.width = OUT_W; out.height = OUT_H;
+          var octx = out.getContext("2d");
+          if (!isEmpty) {
+            var availW = OUT_W - s.pad * 2;
+            var availH = OUT_H - s.pad * 2;
+            var scale = Math.min(availW / box.w, availH / box.h);
+            var dw = Math.max(2, Math.round((box.w * scale) / 2) * 2);
+            var dh = Math.max(2, Math.round((box.h * scale) / 2) * 2);
+            var dx = Math.round((OUT_W - dw) / 2);
+            var dy = Math.round((OUT_H - dh) / 2);
+            octx.imageSmoothingEnabled = true;
+            octx.imageSmoothingQuality = "high";
+            octx.drawImage(effCanvas, box.x, box.y, box.w, box.h, dx, dy, dw, dh);
+            if (s.smooth) smoothAlphaEdges(out);
+          }
+
+          var blob = await canvasToBlob(out);
+          if (r.url) URL.revokeObjectURL(r.url);
+          r.blob = blob;
+          r.url = blob ? URL.createObjectURL(blob) : "";
+          r.empty = isEmpty;
+
+          if (r.el) {
+            r.el.img.src = r.url;
+            r.el.fsize.textContent = "370 × 320 px" + (blob ? " ・ " + formatBytes(blob.size) : "");
+            r.el.blank.classList.toggle("hidden", !isEmpty);
+            r.el.editTag.classList.toggle("hidden", r.edits === 0);
+          }
+        }
+
+        async function processAll() {
+          if (!sourceImg) return;
+          var token = ++processToken;
+          processing = true;
+          statusText.textContent = "処理中…";
+
+          var s = getSettings();
+          var W = sourceImg.naturalWidth, H = sourceImg.naturalHeight;
+          var whiteThresh = 255 - s.tol;
+          var total = s.cols * s.rows;
+          var newResults = [];
+
+          var cellCanvas = document.createElement("canvas");
+          var cellCtx = cellCanvas.getContext("2d", { willReadFrequently: true });
+
+          for (var idx = 0; idx < total; idx++) {
+            if (token !== processToken) { processing = false; return; }
+            var col = idx % s.cols;
+            var row = (idx / s.cols) | 0;
+            var x0 = Math.round((W / s.cols) * col);
+            var x1 = Math.round((W / s.cols) * (col + 1));
+            var y0 = Math.round((H / s.rows) * row);
+            var y1 = Math.round((H / s.rows) * (row + 1));
+            var cw = Math.max(1, x1 - x0), ch = Math.max(1, y1 - y0);
+
+            cellCanvas.width = cw;
+            cellCanvas.height = ch;
+            cellCtx.clearRect(0, 0, cw, ch);
+            cellCtx.drawImage(sourceImg, x0, y0, cw, ch, 0, 0, cw, ch);
+
+            // Keep the original pixels untouched; run the automatic
+            // pipeline on a separate copy.
+            var origData = cellCtx.getImageData(0, 0, cw, ch);
+            var autoData = new ImageData(cw, ch);
+            autoData.data.set(origData.data);
+            if (s.white) {
+              removeWhiteBackground(autoData.data, cw, ch, whiteThresh);
+              defringeNearWhite(autoData.data, cw, ch);
+            }
+
+            var num = idx + 1;
+            var r = {
+              num: num,
+              name: String(num).padStart(2, "0") + ".png",
+              cellW: cw, cellH: ch,
+              origData: origData,
+              autoData: autoData,
+              mask: new Uint8Array(cw * ch),
+              edits: 0,
+              empty: false,
+              blob: null,
+              url: "",
+              el: null
+            };
+            await composeResult(r);
+            newResults.push(r);
+            statusText.textContent = "処理中… " + num + " / " + total;
+            // Yield so the UI can breathe on big sheets.
+            if (idx % 4 === 3) await new Promise(function (res) { setTimeout(res, 0); });
+          }
+
+          if (token !== processToken) { processing = false; return; }
+
+          results.forEach(function (old) { if (old.url) URL.revokeObjectURL(old.url); });
+          results = newResults;
+          renderResults();
+          processing = false;
+          statusText.textContent = total + "枚 完成（370×320px）";
+        }
+
+        function renderResults() {
+          cardsEl.innerHTML = "";
+          if (!results.length) {
+            cardsEl.classList.add("hidden");
+            emptyState.classList.remove("hidden");
+            return;
+          }
+          emptyState.classList.add("hidden");
+          cardsEl.classList.remove("hidden");
+          results.forEach(function (r) {
+            var card = document.createElement("div");
+            card.className = "card";
+
+            var thumb = document.createElement("div");
+            thumb.className = "thumb";
+            var img = document.createElement("img");
+            img.src = r.url;
+            img.alt = "スタンプ " + r.name;
+            thumb.appendChild(img);
+            var num = document.createElement("span");
+            num.className = "num";
+            num.textContent = String(r.num).padStart(2, "0");
+            thumb.appendChild(num);
+            var blank = document.createElement("span");
+            blank.className = "blank-tag" + (r.empty ? "" : " hidden");
+            blank.textContent = "空白";
+            thumb.appendChild(blank);
+            var editTag = document.createElement("span");
+            editTag.className = "edit-tag" + (r.edits > 0 ? "" : " hidden");
+            editTag.textContent = "手動編集";
+            thumb.appendChild(editTag);
+            card.appendChild(thumb);
+
+            var meta = document.createElement("div");
+            meta.className = "meta";
+            var left = document.createElement("div");
+            var fname = document.createElement("div");
+            fname.className = "fname";
+            fname.textContent = r.name;
+            var fsize = document.createElement("div");
+            fsize.className = "fsize";
+            fsize.textContent = "370 × 320 px" + (r.blob ? " ・ " + formatBytes(r.blob.size) : "");
+            left.appendChild(fname);
+            left.appendChild(fsize);
+            meta.appendChild(left);
+
+            var actions = document.createElement("div");
+            actions.className = "actions";
+            var editBtn = document.createElement("button");
+            editBtn.type = "button";
+            editBtn.className = "edit-btn";
+            editBtn.textContent = "編集";
+            editBtn.addEventListener("click", function () { openEditor(r); });
+            actions.appendChild(editBtn);
+            var dl = document.createElement("button");
+            dl.type = "button";
+            dl.className = "dl";
+            dl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>保存';
+            // Read r.blob at tap time: manual edits replace it, and
+            // openSave mints a fresh URL from the current blob.
+            dl.addEventListener("click", function () { openSave(r.blob, r.name); });
+            actions.appendChild(dl);
+            meta.appendChild(actions);
+
+            card.appendChild(meta);
+            cardsEl.appendChild(card);
+
+            r.el = { img: img, fsize: fsize, blank: blank, editTag: editTag, dl: dl };
+          });
+        }
+
+        function formatBytes(bytes) {
+          if (bytes < 1024) return bytes + " B";
+          if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+          return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+        }
+
+        /* ---------- save dialog ---------- */
+
+        // Individual saves used to be plain <a download href="blob:…">
+        // links. In phone in-app browsers the download attribute is
+        // silently ignored, so tapping 保存 appeared to do nothing,
+        // and a blob URL that a later reprocess had revoked left the
+        // link dead. Saves now go through this dialog instead: the
+        // URL is minted fresh from the blob at tap time, the tap
+        // always opens visible UI, and besides the download link the
+        // user gets the Web Share sheet ("画像を保存") and plain
+        // long-press-to-save on the preview image.
+        function openSave(blob, name) {
+          if (!blob) {
+            statusText.textContent = "保存できる画像がまだありません。";
+            return;
+          }
+          closeSave();
+          var url = URL.createObjectURL(blob);
+          saveTarget = { blob: blob, name: name, url: url };
+          saveTitle.textContent = name + " を保存";
+          saveImg.src = url;
+          saveDownload.href = url;
+          saveDownload.setAttribute("download", name);
+          saveInfo.textContent = "";
+          var canShareFile = false;
+          try {
+            if (navigator.canShare && window.File) {
+              canShareFile = navigator.canShare({ files: [new File([blob], name, { type: "image/png" })] });
+            }
+          } catch (e) { canShareFile = false; }
+          saveShare.classList.toggle("hidden", !canShareFile);
+          // Environment switch: on iOS (especially in-app browsers)
+          // the download attribute is silently ignored, so the
+          // download link must NOT be the primary action there.
+          // Instead the large preview and the long-press instruction
+          // become the main guidance, and download / share are both
+          // demoted to secondary (ghost) buttons. On Android and PC
+          // the layout stays exactly as before: download is primary.
+          if (IS_IOS) {
+            saveDialog.classList.add("is-ios");
+            saveIosGuide.classList.remove("hidden");
+            saveIosHint.classList.remove("hidden");
+            saveDesc.textContent = "このブラウザでは「ダウンロード」が反応しないことがあります。下の画像を長押しするのが確実な保存方法です。";
+            saveDownload.classList.remove("btn-primary");
+            saveDownload.classList.add("btn-ghost");
+            saveDownload.textContent = "ダウンロード（効かない場合があります）";
+          } else {
+            saveDialog.classList.remove("is-ios");
+            saveIosGuide.classList.add("hidden");
+            saveIosHint.classList.add("hidden");
+            saveDesc.textContent = "「ダウンロード」で保存します。スマホでダウンロードが始まらない場合は、「共有して保存」から保存先を選ぶか、この画像を長押しして保存してください。";
+            saveDownload.classList.add("btn-primary");
+            saveDownload.classList.remove("btn-ghost");
+            saveDownload.textContent = "ダウンロード";
+          }
+          saveOverlay.classList.remove("hidden");
+        }
+
+        function closeSave() {
+          if (saveTarget && saveTarget.url) URL.revokeObjectURL(saveTarget.url);
+          saveTarget = null;
+          saveOverlay.classList.add("hidden");
+        }
+
+        saveDownload.addEventListener("click", function () {
+          if (IS_IOS) {
+            saveInfo.textContent = "始まらない場合は、上の画像を長押しして保存してください。";
+          } else {
+            saveInfo.textContent = "ダウンロードを開始しました。始まらない場合は「共有して保存」か、画像の長押しで保存してください。";
+          }
+        });
+
+        saveShare.addEventListener("click", async function () {
+          if (!saveTarget) return;
+          try {
+            var file = new File([saveTarget.blob], saveTarget.name, { type: "image/png" });
+            await navigator.share({ files: [file] });
+            saveInfo.textContent = "共有しました。";
+          } catch (e) {
+            if (e && e.name !== "AbortError") {
+              saveInfo.textContent = "共有できませんでした。画像の長押し保存をお試しください。";
+            }
+          }
+        });
+
+        saveCloseTop.addEventListener("click", closeSave);
+        saveOverlay.addEventListener("click", function (e) {
+          if (e.target === saveOverlay) closeSave();
+        });
+
+        /* ---------- one-tap toggle editor ---------- */
+
+        // Toggle the connected near-white region that contains the
+        // tapped pixel of the ORIGINAL panel. The region is the set of
+        // pixels that are near-white in the original image, plus any
+        // pixel that is currently transparent (so defringed edges and
+        // already-removed areas belong to the region too). If the
+        // region is currently visible it is forced transparent; if it
+        // is currently transparent it is restored to the original
+        // pixels. Returns 1 = made transparent, 2 = restored,
+        // 0 = tapped pixel is not part of any white region.
+        function toggleAt(r, px, py) {
+          var s = getSettings();
+          var tapThresh = Math.min(255 - s.tol, 242);
+          var w = r.cellW, h = r.cellH;
+          var od = r.origData.data, ad = r.autoData.data, mask = r.mask;
+          function effAlpha(i) {
+            var m = mask[i];
+            if (m === 1) return 0;
+            if (m === 2) return od[i * 4 + 3];
+            return ad[i * 4 + 3];
+          }
+          function inRegion(i) {
+            var j = i * 4;
+            if (od[j + 3] <= 16) return true;
+            if (effAlpha(i) <= 16) return true;
+            var mn = od[j];
+            if (od[j + 1] < mn) mn = od[j + 1];
+            if (od[j + 2] < mn) mn = od[j + 2];
+            return mn >= tapThresh;
+          }
+          var start = py * w + px;
+          if (!inRegion(start)) return 0;
+          var makeTransparent = effAlpha(start) > 16;
+          var visited = new Uint8Array(w * h);
+          var stack = [start];
+          visited[start] = 1;
+          var value = makeTransparent ? 1 : 2;
+          while (stack.length) {
+            var idx = stack.pop();
+            mask[idx] = value;
+            var x = idx % w, y = (idx / w) | 0;
+            if (x > 0 && !visited[idx - 1] && inRegion(idx - 1)) { visited[idx - 1] = 1; stack.push(idx - 1); }
+            if (x < w - 1 && !visited[idx + 1] && inRegion(idx + 1)) { visited[idx + 1] = 1; stack.push(idx + 1); }
+            if (y > 0 && !visited[idx - w] && inRegion(idx - w)) { visited[idx - w] = 1; stack.push(idx - w); }
+            if (y < h - 1 && !visited[idx + w] && inRegion(idx + w)) { visited[idx + w] = 1; stack.push(idx + w); }
+          }
+          r.edits++;
+          return value;
+        }
+
+        function drawEditor() {
+          if (!editing) return;
+          var eff = buildEffective(editing);
+          editorCanvas.width = editing.cellW;
+          editorCanvas.height = editing.cellH;
+          editorCtx.putImageData(eff, 0, 0);
+        }
+
+        function updateEditorInfo(msg) {
+          if (!editing) return;
+          var base = "手動編集：" + editing.edits + "件";
+          editorInfo.textContent = msg ? msg + "（" + base + "）" : base;
+        }
+
+        function openEditor(r) {
+          editing = r;
+          editorTitle.textContent = r.name + " を編集";
+          drawEditor();
+          updateEditorInfo("");
+          editorOverlay.classList.remove("hidden");
+        }
+
+        function closeEditor() {
+          editorOverlay.classList.add("hidden");
+          editing = null;
+        }
+
+        editorCanvas.addEventListener("click", async function (e) {
+          if (!editing) return;
+          var rect = editorCanvas.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          // Hit-test against the original panel's pixels, not the
+          // scaled display: map the tap back to panel coordinates.
+          var px = Math.floor((e.clientX - rect.left) * editing.cellW / rect.width);
+          var py = Math.floor((e.clientY - rect.top) * editing.cellH / rect.height);
+          px = Math.max(0, Math.min(editing.cellW - 1, px));
+          py = Math.max(0, Math.min(editing.cellH - 1, py));
+          var res = toggleAt(editing, px, py);
+          if (res === 0) {
+            updateEditorInfo("白い部分をタップしてください");
+            return;
+          }
+          drawEditor();
+          updateEditorInfo(res === 1 ? "透過にしました" : "元に戻しました");
+          var target = editing;
+          await composeResult(target);
+        });
+
+        editorReset.addEventListener("click", async function () {
+          if (!editing) return;
+          editing.mask.fill(0);
+          editing.edits = 0;
+          drawEditor();
+          updateEditorInfo("自動処理の結果に戻しました");
+          var target = editing;
+          await composeResult(target);
+        });
+
+        editorDone.addEventListener("click", closeEditor);
+        editorCloseTop.addEventListener("click", closeEditor);
+        editorOverlay.addEventListener("click", function (e) {
+          if (e.target === editorOverlay) closeEditor();
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key !== "Escape") return;
+          if (editing) closeEditor();
+          if (saveTarget) closeSave();
+          closePaid();
+        });
+
+        /* ---------- settings changes reprocess ---------- */
+
+        var debounce = null;
+        function scheduleProcess() {
+          updateTotal();
+          drawSheetPreview();
+          if (!sourceImg) return;
+          clearTimeout(debounce);
+          debounce = setTimeout(processAll, 250);
+        }
+        [colsInput, rowsInput, padInput, tolInput].forEach(function (el) {
+          el.addEventListener("input", scheduleProcess);
+          el.addEventListener("change", scheduleProcess);
+        });
+        [trimToggle, whiteToggle, smoothToggle].forEach(function (el) {
+          el.addEventListener("change", scheduleProcess);
+        });
+
+        updateTotal();
+      })();
+    </script>
+  </body>
+</html>
